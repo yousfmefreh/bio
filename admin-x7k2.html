@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+<style>
+:root{
+  --pr:#7C3AED;--pr-dk:#5B21B6;--pr-lt:#7C3AED22;
+  --ac:#06B6D4;--bg:#0F0F13;--card:#1A1A24;--card2:#22222F;
+  --tx:#F5F5FF;--tx-m:#9999BB;--tx-nm:#F5F5FF;
+  --bd:rgba(124,58,237,0.22);--rad:16px;
+  --fnt:'Segoe UI',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fnt);background:var(--bg);color:var(--tx);min-height:100vh}
+
+nav{position:fixed;top:0;right:0;left:0;z-index:300;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:rgba(15,15,19,0.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd)}
+.nlogo{font-size:16px;font-weight:800;color:var(--pr);display:flex;align-items:center;gap:8px}
+.nbadge{font-size:11px;padding:3px 8px;background:var(--pr-lt);color:var(--pr);border-radius:50px;border:1px solid var(--pr)}
+.nbtn-out{padding:7px 16px;border-radius:50px;background:rgba(239,68,68,.12);color:#EF4444;font-size:13px;font-weight:700;border:1px solid rgba(239,68,68,.25);cursor:pointer;transition:.2s;font-family:var(--fnt)}
+.nbtn-out:hover{background:rgba(239,68,68,.22)}
+
+.dash{max-width:840px;margin:0 auto;padding:86px 20px 56px}
+.dh{margin-bottom:24px}
+.dh h1{font-size:22px;font-weight:800;margin-bottom:3px}
+.dh p{font-size:13px;color:var(--tx-m)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:560px){.dgrid{grid-template-columns:1fr}}
+.crd{background:var(--card);border:1px solid var(--bd);border-radius:var(--rad);padding:17px}
+.crd-full{grid-column:1/-1}
+.ct{font-size:11px;font-weight:700;color:var(--tx-m);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.ct span{font-size:15px}
+
+input[type=text],input[type=url],textarea{width:100%;padding:9px 11px;background:var(--card2);border:1px solid var(--bd);border-radius:9px;color:var(--tx);font-size:13px;font-family:var(--fnt);transition:border-color .2s;outline:none;text-align:right}
+input[type=text]:focus,input[type=url]:focus,textarea:focus{border-color:var(--pr)}
+textarea{min-height:74px;resize:vertical}
+.flbl{font-size:12px;color:var(--tx-m);margin-bottom:5px;margin-top:11px;display:block}
+.flbl:first-child{margin-top:0}
+
+.dtog{display:flex;gap:9px;margin-bottom:20px}
+.dbt{flex:1;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx-m);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;font-family:var(--fnt)}
+.dbt.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px;margin-top:4px}
+.citm{text-align:center}
+.csw{width:100%;height:40px;border-radius:9px;border:1px solid var(--bd);position:relative;overflow:hidden;cursor:pointer}
+input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:none;padding:0}
+.cprev{width:100%;height:100%;border-radius:9px;transition:background .15s}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.prs{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.2s}
+.prs:hover{border-color:#fff;transform:scale(1.1)}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px}
+.vitm{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;user-select:none}
+.vlbl{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.vtog{width:38px;height:21px;border-radius:50px;position:relative;border:none;cursor:pointer;transition:.3s;flex-shrink:0}
+.vtog.on{background:var(--pr)}
+.vtog.off{background:var(--card);border:1px solid var(--bd)}
+.vtog::after{content:'';position:absolute;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.3s}
+.vtog.on::after{right:2px}
+.vtog.off::after{left:2px}
+
+.sedtr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.avrow{display:flex;align-items:center;gap:11px}
+.avprev{width:60px;height:60px;border-radius:50%;background:var(--card2);border:2px solid var(--bd);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:25px}
+.avprev img{width:100%;height:100%;object-fit:cover}
+.upbtn{flex:1;padding:10px;background:transparent;border:1px dashed var(--bd);border-radius:9px;text-align:center;cursor:pointer;font-size:13px;color:var(--tx-m);transition:.2s;font-family:var(--fnt)}
+.upbtn:hover{border-color:var(--pr);color:var(--pr)}
+#fi,#logo-fi{display:none}
+
+.igrid{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ibt{width:33px;height:33px;background:var(--card2);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:16px;transition:.2s;display:flex;align-items:center;justify-content:center}
+.ibt:hover{border-color:var(--pr);transform:scale(1.1)}
+.ibt.on{border-color:var(--pr);background:var(--pr-lt)}
+
+.led{background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:12px;margin-bottom:8px;position:relative}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.delbtn{position:absolute;top:9px;left:9px;background:rgba(239,68,68,.15);border:none;color:#EF4444;width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:12px;transition:.2s;display:flex;align-items:center;justify-content:center}
+.delbtn:hover{background:rgba(239,68,68,.3)}
+.addbtn{width:100%;padding:9px;background:transparent;border:1px dashed var(--bd);border-radius:9px;color:var(--tx-m);font-size:13px;cursor:pointer;transition:.2s;margin-top:3px;font-family:var(--fnt)}
+.addbtn:hover{border-color:var(--pr);color:var(--pr)}
+
+.sbtn{width:100%;padding:13px;background:var(--pr);color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;margin-top:16px;font-family:var(--fnt)}
+.sbtn:hover{background:var(--pr-dk);transform:translateY(-2px)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#22C55E;color:#fff;padding:10px 22px;border-radius:50px;font-weight:700;font-size:13px;transition:transform .3s;z-index:999}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:600;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.moverlay.open{display:flex}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;width:min(92vw,500px);display:flex;flex-direction:column;gap:13px}
+.mtitle{font-size:16px;font-weight:800;text-align:center}
+.msub{font-size:13px;color:var(--tx-m);text-align:center}
+.cwrap{width:100%;height:290px;overflow:hidden;border-radius:11px;background:#000}
+.cwrap img{display:block;max-width:100%}
+.mbtns{display:flex;gap:9px}
+.mbtn{flex:1;padding:11px;border-radius:9px;border:none;cursor:pointer;font-size:14px;font-weight:700;transition:.2s;font-family:var(--fnt)}
+.mbtn.cancel{background:var(--card2);color:var(--tx-m)}
+.mbtn.ok{background:var(--pr);color:#fff}
+.mbtn.ok:hover{background:var(--pr-dk)}
+
+/* preview bar */
+.preview-bar{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.preview-bar span{font-size:13px;color:var(--tx-m)}
+.prev-btn{padding:7px 16px;border-radius:8px;background:var(--pr-lt);color:var(--pr);border:1px solid var(--pr);font-size:13px;font-weight:700;cursor:pointer;transition:.2s;font-family:var(--fnt);text-decoration:none}
+.prev-btn:hover{background:var(--pr);color:#fff}
+
+/* ─── PASSWORD SCREEN ─── */
+.lock-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center}
+.lock-box{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:36px 32px;width:min(92vw,360px);text-align:center}
+.lock-icon{font-size:44px;margin-bottom:16px}
+.lock-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.lock-sub{font-size:13px;color:var(--tx-m);margin-bottom:24px}
+.lock-input{width:100%;padding:12px 14px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-size:15px;font-family:var(--fnt);outline:none;text-align:center;letter-spacing:3px;transition:border-color .2s}
+.lock-input:focus{border-color:var(--pr)}
+.lock-input.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lock-btn{width:100%;padding:12px;background:var(--pr);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;margin-top:12px;font-family:var(--fnt);transition:.2s}
+.lock-btn:hover{background:var(--pr-dk)}
+.lock-err{font-size:13px;color:#EF4444;margin-top:10px;min-height:20px;transition:.2s}
+.lock-attempts{font-size:12px;color:var(--tx-m);margin-top:8px}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <div class="lock-title">لوحة التحكم</div>
+    <div class="lock-sub">أدخل كلمة السر للمتابعة</div>
+    <input class="lock-input" type="password" id="lock-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPass()">
+    <button class="lock-btn" onclick="checkPass()">دخول ←</button>
+    <div class="lock-err" id="lock-err"></div>
+    <div class="lock-attempts" id="lock-att"></div>
+  </div>
+</div>
+
+<nav>
+  <span class="nlogo">⚙ لوحة التحكم <span class="nbadge">Admin</span></span>
+  <button class="nbtn-out" onclick="if(confirm('تسجيل الخروج؟'))window.close()">✕ خروج</button>
+</nav>
+
+<div class="dash">
+  <div class="dh">
+    <h1>⚙ لوحة التحكم</h1>
+    <p>كل التغييرات تنعكس فوراً على الصفحة الرئيسية</p>
+  </div>
+
+  <!-- preview bar -->
+  <div class="preview-bar">
+    <span>📄 الصفحة الرئيسية: <strong>index.html</strong></span>
+    <a class="prev-btn" href="index.html" target="_blank">فتح الصفحة الرئيسية ←</a>
+  </div>
+
+  <div class="dtog">
+    <button class="dbt on" id="dbt1" onclick="setDesign(1)">🌙 تصميم داكن</button>
+    <button class="dbt" id="dbt2" onclick="setDesign(2)">☀️ تصميم رسمي</button>
+  </div>
+
+  <div class="dgrid">
+
+    <!-- AVATAR -->
+    <div class="crd">
+      <div class="ct"><span>🖼</span> الصورة الشخصية</div>
+      <div class="avrow">
+        <div class="avprev">
+          <img id="dav-img" src="" style="display:none">
+          <span id="dav-em">👤</span>
+        </div>
+        <button class="upbtn" onclick="document.getElementById('fi').click()">
+          📁 رفع صورة<br><small style="opacity:.6;font-size:11px">سيفتح محرر القص</small>
+        </button>
+        <input type="file" id="fi" accept="image/*">
+      </div>
+      <div class="flbl" style="margin-top:14px">اختر رمزاً بديلاً</div>
+      <div class="igrid" id="emgrid"></div>
+    </div>
+
+    <!-- IDENTITY -->
+    <div class="crd">
+      <div class="ct"><span>🪪</span> الهوية</div>
+      <div class="flbl">شعار الناف بار</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button id="lbt-name" class="dbt on" style="flex:1;padding:8px;font-size:12px" onclick="setLogoType('name')">📝 الاسم نصاً</button>
+        <button id="lbt-img" class="dbt" style="flex:1;padding:8px;font-size:12px" onclick="setLogoType('img')">🖼 لوجو</button>
+      </div>
+      <div id="logo-img-row" style="display:none;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="logo-preview" style="height:36px;min-width:60px;background:var(--card2);border:1px solid var(--bd);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--tx-m);padding:0 8px;overflow:hidden">معاينة</div>
+          <button class="upbtn" style="flex:1;padding:8px" onclick="document.getElementById('logo-fi').click()">رفع لوجو</button>
+          <input type="file" id="logo-fi" accept="image/*">
+        </div>
+      </div>
+      <div class="flbl">الاسم</div>
+      <input type="text" id="d-name" placeholder="اسمك الكامل">
+      <div class="flbl">المسمى / العنوان</div>
+      <input type="text" id="d-title" placeholder="مطور واجهات">
+    </div>
+
+    <!-- BIO -->
+    <div class="crd crd-full">
+      <div class="ct"><span>✍️</span> السيرة الذاتية</div>
+      <textarea id="d-bio" placeholder="اكتب عن نفسك..."></textarea>
+    </div>
+
+    <!-- COLORS -->
+    <div class="crd crd-full">
+      <div class="ct"><span>🎨</span> الألوان</div>
+      <div class="cgrid">
+        <div class="citm"><div class="flbl" style="margin-top:0">لون الاسم</div><div class="csw"><div class="cprev" id="sw-txnm"></div><input type="color" id="c-txnm" oninput="setColor('--tx-nm',this.value,'sw-txnm','txnm')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">النص الأساسي</div><div class="csw"><div class="cprev" id="sw-tx"></div><input type="color" id="c-tx" oninput="setColor('--tx',this.value,'sw-tx','tx')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">النص الثانوي</div><div class="csw"><div class="cprev" id="sw-txm"></div><input type="color" id="c-txm" oninput="setColor('--tx-m',this.value,'sw-txm','txm')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">اللون الرئيسي</div><div class="csw"><div class="cprev" id="sw-pr"></div><input type="color" id="c-pr" oninput="setColor('--pr',this.value,'sw-pr','pr')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">لون التمييز</div><div class="csw"><div class="cprev" id="sw-ac"></div><input type="color" id="c-ac" oninput="setColor('--ac',this.value,'sw-ac','ac')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">الخلفية</div><div class="csw"><div class="cprev" id="sw-bg"></div><input type="color" id="c-bg" oninput="setColor('--bg',this.value,'sw-bg','bg')"></div></div>
+        <div class="citm"><div class="flbl" style="margin-top:0">الكروت</div><div class="csw"><div class="cprev" id="sw-card"></div><input type="color" id="c-card" oninput="setColor('--card',this.value,'sw-card','card')"></div></div>
+      </div>
+      <div class="flbl" style="margin-top:14px">ثيمات جاهزة</div>
+      <div class="presets" id="prow"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="crd crd-full">
+      <div class="ct"><span>📊</span> الأرقام والإحصاءات</div>
+      <div class="sedtr">
+        <div><div class="flbl">الرقم 1</div><input type="text" id="ds1n" placeholder="120+"><div class="flbl">التسمية 1</div><input type="text" id="ds1l" placeholder="مشروع"></div>
+        <div><div class="flbl">الرقم 2</div><input type="text" id="ds2n" placeholder="5K"><div class="flbl">التسمية 2</div><input type="text" id="ds2l" placeholder="متابع"></div>
+        <div><div class="flbl">الرقم 3</div><input type="text" id="ds3n" placeholder="3+"><div class="flbl">التسمية 3</div><input type="text" id="ds3l" placeholder="سنوات خبرة"></div>
+      </div>
+    </div>
+
+    <!-- LINKS -->
+    <div class="crd crd-full">
+      <div class="ct"><span>🔗</span> الروابط الخارجية</div>
+      <div id="ledit"></div>
+      <button class="addbtn" onclick="addLink()">+ إضافة رابط جديد</button>
+    </div>
+
+    <!-- VISIBILITY -->
+    <div class="crd crd-full">
+      <div class="ct"><span>👁</span> إظهار / إخفاء الأقسام</div>
+      <div class="vgrid" id="vgrid"></div>
+    </div>
+
+  </div>
+  <button class="sbtn" onclick="saveAll()">💾 حفظ وتطبيق على الصفحة الرئيسية</button>
+</div>
+
+<!-- CROP MODAL -->
+<div class="moverlay" id="cropmod">
+  <div class="mbox">
+    <div class="mtitle">✂️ قص الصورة الشخصية</div>
+    <div class="msub">اسحب أو كبّر لتحديد المنطقة</div>
+    <div class="cwrap"><img id="cimg" src="" alt=""></div>
+    <div class="mbtns">
+      <button class="mbtn cancel" onclick="closeCrop()">إلغاء</button>
+      <button class="mbtn ok" onclick="applyCrop()">✓ تطبيق</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ تم الحفظ! التغييرات ظاهرة على الصفحة الرئيسية</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+<script>
+const KEY='bs3';
+const PASS='admin1234'; // ← غيّر كلمة السر هنا
+let attempts=0;
+const MAX_ATT=5;
+
+function checkPass(){
+  const val=document.getElementById('lock-input').value;
+  const err=document.getElementById('lock-err');
+  const att=document.getElementById('lock-att');
+  const inp=document.getElementById('lock-input');
+  if(val===PASS){
+    document.getElementById('lock-screen').style.display='none';
+    err.textContent='';
+  } else {
+    attempts++;
+    inp.value='';
+    inp.classList.remove('shake');
+    void inp.offsetWidth; // restart animation
+    inp.classList.add('shake');
+    const left=MAX_ATT-attempts;
+    if(left<=0){
+      err.textContent='تم تجاوز عدد المحاولات.';
+      att.textContent='انتظر دقيقة ثم أعد المحاولة.';
+      document.getElementById('lock-input').disabled=true;
+      document.querySelector('.lock-btn').disabled=true;
+      setTimeout(()=>{
+        attempts=0;inp.disabled=false;
+        document.querySelector('.lock-btn').disabled=false;
+        err.textContent='';att.textContent='';
+      },60000);
+    } else {
+      err.textContent='كلمة السر غير صحيحة';
+      att.textContent=`متبقي ${left} محاولة`;
+    }
+  }
+}
+
+const PRESETS=[
+  {nm:'بنفسجي',pr:'#7C3AED',ac:'#06B6D4',bg:'#0F0F13',card:'#1A1A24',tx:'#F5F5FF',txm:'#9999BB',txnm:'#F5F5FF'},
+  {nm:'وردي',pr:'#EC4899',ac:'#F59E0B',bg:'#0D0D15',card:'#1A1520',tx:'#FFF0F7',txm:'#BB8899',txnm:'#FFF0F7'},
+  {nm:'أخضر',pr:'#10B981',ac:'#3B82F6',bg:'#0A0F0D',card:'#131A14',tx:'#F0FFF8',txm:'#7BB8A0',txnm:'#F0FFF8'},
+  {nm:'برتقالي',pr:'#F97316',ac:'#EAB308',bg:'#0F0A05',card:'#1A1208',tx:'#FFF5EB',txm:'#BB9966',txnm:'#FFF5EB'},
+  {nm:'أزرق',pr:'#3B82F6',ac:'#8B5CF6',bg:'#050B15',card:'#0D1624',tx:'#EBF3FF',txm:'#7799CC',txnm:'#EBF3FF'},
+  {nm:'رسمي',pr:'#374151',ac:'#6B7280',bg:'#F4F2EF',card:'#FFFFFF',tx:'#1A1A2E',txm:'#6B7280',txnm:'#1A1A2E'},
+];
+const LICONS=['🔗','🐦','💼','📸','▶️','💬','🌐','📧','🎮','🎵','📦','📝','🎨','🚀','⭐'];
+const EMOJIS=['👤','👨‍💻','👩‍💻','🎨','🚀','💡','🎯','🔥','⚡','🌟','🎭','🎵','🏆','📱','💻','🛸','🦋','🐺','🦁','🌈'];
+const VSECS=[
+  {k:'av',lb:'الصورة',ic:'🖼'},{k:'nm',lb:'الاسم',ic:'👤'},
+  {k:'ttl',lb:'المسمى',ic:'✦'},{k:'bio',lb:'السيرة',ic:'✍️'},
+  {k:'sts',lb:'الإحصاءات',ic:'📊'},{k:'lnk',lb:'الروابط',ic:'🔗'},
+];
+
+let cropper=null;
+let S={
+  name:'اسمك هنا',title:'المسمى الوظيفي',
+  bio:'هذا النص التعريفي الخاص بك.',
+  avatar:'',emoji:'👤',design:1,logoType:'name',logoImg:'',
+  s1n:'120+',s1l:'مشروع',s2n:'5K',s2l:'متابع',s3n:'3+',s3l:'سنوات خبرة',
+  colors:{pr:'#7C3AED',ac:'#06B6D4',bg:'#0F0F13',card:'#1A1A24',tx:'#F5F5FF',txm:'#9999BB',txnm:'#F5F5FF'},
+  links:[
+    {nm:'تويتر / X',dc:'تابعني هنا',url:'https://twitter.com',ic:'🐦'},
+    {nm:'لينكد إن',dc:'تواصل معي مهنياً',url:'https://linkedin.com',ic:'💼'},
+    {nm:'جيت هاب',dc:'مشاريعي البرمجية',url:'https://github.com',ic:'📦'},
+  ],
+  vis:{av:true,nm:true,ttl:true,bio:true,sts:true,lnk:true}
+};
+
+function lsLoad(){try{const d=localStorage.getItem(KEY);if(d)S=JSON.parse(d)}catch(e){}}
+function lsSave(){localStorage.setItem(KEY,JSON.stringify(S))}
+
+function applyColors(c){
+  const r=document.documentElement;
+  r.style.setProperty('--pr',c.pr);r.style.setProperty('--ac',c.ac);
+  r.style.setProperty('--bg',c.bg);r.style.setProperty('--card',c.card);
+  r.style.setProperty('--tx',c.tx);r.style.setProperty('--tx-m',c.txm);
+  r.style.setProperty('--tx-nm',c.txnm);
+  r.style.setProperty('--pr-lt',c.pr+'22');r.style.setProperty('--bd',c.pr+'33');
+  r.style.setProperty('--pr-dk',c.pr);
+}
+
+function renderDash(){
+  document.getElementById('d-name').value=S.name;
+  document.getElementById('d-title').value=S.title;
+  document.getElementById('d-bio').value=S.bio;
+  document.getElementById('ds1n').value=S.s1n;document.getElementById('ds1l').value=S.s1l;
+  document.getElementById('ds2n').value=S.s2n;document.getElementById('ds2l').value=S.s2l;
+  document.getElementById('ds3n').value=S.s3n;document.getElementById('ds3l').value=S.s3l;
+  document.getElementById('dbt1').classList.toggle('on',S.design===1);
+  document.getElementById('dbt2').classList.toggle('on',S.design===2);
+  // logo
+  document.getElementById('lbt-name').classList.toggle('on',S.logoType!=='img');
+  document.getElementById('lbt-img').classList.toggle('on',S.logoType==='img');
+  document.getElementById('logo-img-row').style.display=S.logoType==='img'?'block':'none';
+  if(S.logoImg){document.getElementById('logo-preview').innerHTML=`<img src="${S.logoImg}" style="height:30px;max-width:110px;object-fit:contain">`;}
+  // avatar
+  const di=document.getElementById('dav-img'),de=document.getElementById('dav-em');
+  if(S.avatar){di.src=S.avatar;di.style.display='block';de.style.display='none'}
+  else{di.style.display='none';de.style.display='block';de.textContent=S.emoji}
+  // color pickers
+  const cm=[['c-txnm','sw-txnm',S.colors.txnm],['c-tx','sw-tx',S.colors.tx],['c-txm','sw-txm',S.colors.txm],['c-pr','sw-pr',S.colors.pr],['c-ac','sw-ac',S.colors.ac],['c-bg','sw-bg',S.colors.bg],['c-card','sw-card',S.colors.card]];
+  cm.forEach(([i,s,v])=>{document.getElementById(i).value=v;document.getElementById(s).style.background=v});
+  renderPresets();renderEmojis();renderLinks();renderVis();
+}
+
+function renderPresets(){
+  const r=document.getElementById('prow');r.innerHTML='';
+  PRESETS.forEach(p=>{
+    const b=document.createElement('div');b.className='prs';b.style.background=p.pr;b.title=p.nm;
+    b.onclick=()=>{S.colors={pr:p.pr,ac:p.ac,bg:p.bg,card:p.card,tx:p.tx,txm:p.txm,txnm:p.txnm};applyColors(S.colors);renderDash()};
+    r.appendChild(b);
+  });
+}
+
+function renderEmojis(){
+  const g=document.getElementById('emgrid');g.innerHTML='';
+  EMOJIS.forEach(e=>{
+    const b=document.createElement('div');b.className='ibt'+(S.emoji===e&&!S.avatar?' on':'');b.textContent=e;
+    b.onclick=()=>{S.emoji=e;S.avatar='';
+      document.getElementById('dav-img').style.display='none';
+      const de=document.getElementById('dav-em');de.style.display='block';de.textContent=e;
+      renderEmojis();};
+    g.appendChild(b);
+  });
+}
+
+function renderLinks(){
+  const el=document.getElementById('ledit');el.innerHTML='';
+  S.links.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='led';
+    d.innerHTML=`<button class="delbtn" onclick="removeLink(${i})">✕</button>
+    <div class="leg">
+      <div><div class="flbl">الاسم</div><input type="text" value="${l.nm}" oninput="S.links[${i}].nm=this.value"></div>
+      <div><div class="flbl">الوصف</div><input type="text" value="${l.dc||''}" oninput="S.links[${i}].dc=this.value"></div>
+      <div style="grid-column:1/-1"><div class="flbl">الرابط</div><input type="url" value="${l.url}" oninput="S.links[${i}].url=this.value"></div>
+    </div>
+    <div class="flbl">الأيقونة</div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">${LICONS.map(ic=>`<div class="ibt${l.ic===ic?' on':''}" onclick="S.links[${i}].ic='${ic}';renderLinks()">${ic}</div>`).join('')}</div>`;
+    el.appendChild(d);
+  });
+}
+
+function renderVis(){
+  const g=document.getElementById('vgrid');g.innerHTML='';
+  VSECS.forEach(s=>{
+    const on=S.vis[s.k]!==false;
+    const d=document.createElement('div');d.className='vitm';
+    d.innerHTML=`<span class="vlbl"><span>${s.ic}</span>${s.lb}</span><button class="vtog ${on?'on':'off'}" onclick="toggleVis('${s.k}')"></button>`;
+    g.appendChild(d);
+  });
+}
+
+function toggleVis(k){S.vis[k]=!S.vis[k];renderVis()}
+
+function setColor(varName,val,swId,stateKey){
+  document.documentElement.style.setProperty(varName,val);
+  document.getElementById(swId).style.background=val;
+  S.colors[stateKey]=val;
+  if(varName==='--pr'){document.documentElement.style.setProperty('--pr-lt',val+'22');document.documentElement.style.setProperty('--bd',val+'33');}
+}
+
+function setDesign(n){
+  S.design=n;
+  document.getElementById('dbt1').classList.toggle('on',n===1);
+  document.getElementById('dbt2').classList.toggle('on',n===2);
+}
+
+function setLogoType(t){
+  S.logoType=t;
+  document.getElementById('lbt-name').classList.toggle('on',t==='name');
+  document.getElementById('lbt-img').classList.toggle('on',t==='img');
+  document.getElementById('logo-img-row').style.display=t==='img'?'block':'none';
+}
+
+function addLink(){S.links.push({nm:'رابط جديد',dc:'',url:'https://',ic:'🔗'});renderLinks()}
+function removeLink(i){S.links.splice(i,1);renderLinks()}
+
+function saveAll(){
+  S.name=document.getElementById('d-name').value||S.name;
+  S.title=document.getElementById('d-title').value||S.title;
+  S.bio=document.getElementById('d-bio').value||S.bio;
+  S.s1n=document.getElementById('ds1n').value||S.s1n;S.s1l=document.getElementById('ds1l').value||S.s1l;
+  S.s2n=document.getElementById('ds2n').value||S.s2n;S.s2l=document.getElementById('ds2l').value||S.s2l;
+  S.s3n=document.getElementById('ds3n').value||S.s3n;S.s3l=document.getElementById('ds3l').value||S.s3l;
+  lsSave();
+  const t=document.getElementById('toast');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// CROPPER
+document.getElementById('fi').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const ci=document.getElementById('cimg');ci.src=ev.target.result;
+    document.getElementById('cropmod').classList.add('open');
+    if(cropper){cropper.destroy();cropper=null;}
+    setTimeout(()=>{cropper=new Cropper(ci,{aspectRatio:1,viewMode:1,dragMode:'move',background:false,autoCropArea:.85});},120);
+  };
+  rd.readAsDataURL(f);
+});
+
+function closeCrop(){if(cropper){cropper.destroy();cropper=null;}document.getElementById('cropmod').classList.remove('open');}
+function applyCrop(){
+  if(!cropper)return;
+  const canvas=cropper.getCroppedCanvas({width:400,height:400});
+  S.avatar=canvas.toDataURL('image/jpeg',.92);
+  const di=document.getElementById('dav-img');di.src=S.avatar;di.style.display='block';
+  document.getElementById('dav-em').style.display='none';
+  renderEmojis();closeCrop();
+}
+
+document.getElementById('logo-fi').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    S.logoImg=ev.target.result;
+    document.getElementById('logo-preview').innerHTML=`<img src="${S.logoImg}" style="height:30px;max-width:110px;object-fit:contain">`;
+  };
+  rd.readAsDataURL(f);
+});
+
+lsLoad();
+applyColors(S.colors);
+renderDash();
+</script>
+</body>
+</html>

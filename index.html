@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>موقعي الشخصي</title>
+<style>
+:root{
+  --pr:#7C3AED;--pr-dk:#5B21B6;--pr-lt:#7C3AED22;
+  --ac:#06B6D4;--bg:#0F0F13;--card:#1A1A24;--card2:#22222F;
+  --tx:#F5F5FF;--tx-m:#9999BB;--tx-nm:#F5F5FF;
+  --bd:rgba(124,58,237,0.22);--rad:16px;
+  --fnt:'Segoe UI',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--fnt);background:var(--bg);color:var(--tx);min-height:100vh}
+
+nav{position:fixed;top:0;right:0;left:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:rgba(15,15,19,0.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd)}
+.nlogo{font-size:17px;font-weight:800;color:var(--pr)}
+
+.hero{max-width:620px;margin:0 auto;padding:100px 20px 28px;text-align:center}
+.av-ring{width:126px;height:126px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--ac));padding:3px;margin:0 auto 20px;position:relative}
+.av-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--card);display:flex;align-items:center;justify-content:center}
+#av-img{width:100%;height:100%;object-fit:cover;display:none}
+#av-em{font-size:48px;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.av-dot{position:absolute;bottom:5px;left:5px;width:18px;height:18px;border-radius:50%;background:#22C55E;border:3px solid var(--bg)}
+.h-name{font-size:29px;font-weight:800;letter-spacing:-.7px;margin-bottom:7px;color:var(--tx-nm)}
+.h-title{font-size:13px;color:var(--pr);font-weight:700;margin-bottom:14px}
+.h-bio{font-size:14px;line-height:1.85;color:var(--tx-m);max-width:440px;margin:0 auto 24px}
+.srow{display:flex;justify-content:center;gap:22px;margin-bottom:28px}
+.stt{text-align:center}
+.stn{font-size:21px;font-weight:800;color:var(--tx-nm)}
+.stl{font-size:12px;color:var(--tx-m);margin-top:2px}
+.vd{width:1px;height:36px;background:var(--bd);margin:auto}
+.lsec{max-width:440px;margin:0 auto;padding:0 20px 52px}
+.ltitle{font-size:11px;font-weight:700;color:var(--tx-m);text-align:center;letter-spacing:1.2px;text-transform:uppercase;margin:24px 0 12px}
+.lcard{display:flex;align-items:center;gap:12px;padding:12px 15px;background:var(--card);border:1px solid var(--bd);border-radius:13px;text-decoration:none;color:var(--tx);margin-bottom:8px;transition:.2s}
+.lcard:hover{background:var(--card2);border-color:var(--pr);transform:translateX(-3px)}
+.lic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:var(--pr-lt);color:var(--pr)}
+.lin{flex:1;text-align:right}
+.lnm{font-size:14px;font-weight:700}
+.ldc{font-size:12px;color:var(--tx-m);margin-top:2px}
+.larw{color:var(--tx-m);font-size:13px}
+
+body.d2{--bg:#F4F2EF;--card:#FFFFFF;--card2:#F0EDE8;--tx:#1A1A2E;--tx-m:#6B7280;--tx-nm:#1A1A2E;--bd:rgba(0,0,0,0.1);--pr-lt:rgba(55,65,81,0.08)}
+body.d2 nav{background:rgba(244,242,239,0.92)}
+body.d2 .nlogo{color:#1A1A2E}
+body.d2 .av-ring{background:linear-gradient(135deg,#374151,#6B7280)}
+body.d2 .av-inner{background:#E8E5E0}
+body.d2 .av-dot{border-color:#F4F2EF}
+body.d2 .h-title{color:#374151}
+body.d2 .lic{background:#F0EDE8;color:#374151}
+body.d2 .lcard:hover{border-color:#374151;background:#F8F6F3}
+</style>
+</head>
+<body>
+<nav>
+  <span class="nlogo" id="nlogo">◈</span>
+</nav>
+
+<div class="hero">
+  <div class="av-ring" id="av-ring">
+    <div class="av-inner">
+      <img id="av-img" src="" alt="">
+      <span id="av-em">👤</span>
+      <div class="av-dot"></div>
+    </div>
+  </div>
+  <div class="h-name" id="h-name">—</div>
+  <div class="h-title" id="h-title"></div>
+  <div class="h-bio" id="h-bio"></div>
+  <div class="srow" id="srow">
+    <div class="stt"><div class="stn" id="sn1"></div><div class="stl" id="sl1"></div></div>
+    <div class="vd"></div>
+    <div class="stt"><div class="stn" id="sn2"></div><div class="stl" id="sl2"></div></div>
+    <div class="vd"></div>
+    <div class="stt"><div class="stn" id="sn3"></div><div class="stl" id="sl3"></div></div>
+  </div>
+</div>
+<div class="lsec" id="lsec">
+  <div class="ltitle">روابطي</div>
+  <div id="lcon"></div>
+</div>
+
+<script>
+const KEY='bs3';
+const DEF={
+  name:'',title:'',bio:'',avatar:'',emoji:'👤',design:1,logoType:'name',logoImg:'',
+  s1n:'',s1l:'',s2n:'',s2l:'',s3n:'',s3l:'',
+  colors:{pr:'#7C3AED',ac:'#06B6D4',bg:'#0F0F13',card:'#1A1A24',tx:'#F5F5FF',txm:'#9999BB',txnm:'#F5F5FF'},
+  links:[],
+  vis:{av:true,nm:true,ttl:true,bio:true,sts:true,lnk:true}
+};
+
+function load(){
+  try{const d=localStorage.getItem(KEY);return d?JSON.parse(d):DEF}catch(e){return DEF}
+}
+
+function applyColors(c){
+  const r=document.documentElement;
+  r.style.setProperty('--pr',c.pr);r.style.setProperty('--ac',c.ac);
+  r.style.setProperty('--bg',c.bg);r.style.setProperty('--card',c.card);
+  r.style.setProperty('--tx',c.tx);r.style.setProperty('--tx-m',c.txm);
+  r.style.setProperty('--tx-nm',c.txnm);
+  r.style.setProperty('--pr-lt',c.pr+'22');r.style.setProperty('--bd',c.pr+'33');
+}
+
+function render(){
+  const S=load();
+  const v=S.vis||{};
+  document.body.classList.toggle('d2',S.design===2);
+  applyColors(S.colors||DEF.colors);
+
+  // nav logo
+  const nl=document.getElementById('nlogo');
+  if(S.logoType==='img'&&S.logoImg){
+    nl.innerHTML=`<img src="${S.logoImg}" style="height:32px;max-width:120px;object-fit:contain;vertical-align:middle;border-radius:6px">`;
+  } else {
+    nl.textContent=S.name||'';
+  }
+
+  // avatar
+  document.getElementById('av-ring').style.display=v.av===false?'none':'';
+  const ai=document.getElementById('av-img'),ae=document.getElementById('av-em');
+  if(S.avatar){ai.src=S.avatar;ai.style.display='block';ae.style.display='none'}
+  else{ai.style.display='none';ae.style.display='flex';ae.textContent=S.emoji||'👤'}
+
+  const sh=(id,val,show)=>{const el=document.getElementById(id);if(el){el.textContent=val;el.style.display=show===false?'none':''}};
+  sh('h-name',S.name||'',v.nm);
+  sh('h-title',S.title||'',v.ttl);
+  sh('h-bio',S.bio||'',v.bio);
+
+  const sr=document.getElementById('srow');
+  if(sr)sr.style.display=v.sts===false?'none':'';
+  sh('sn1',S.s1n||'');sh('sl1',S.s1l||'');
+  sh('sn2',S.s2n||'');sh('sl2',S.s2l||'');
+  sh('sn3',S.s3n||'');sh('sl3',S.s3l||'');
+
+  const ls=document.getElementById('lsec');
+  if(ls)ls.style.display=v.lnk===false?'none':'';
+  const lc=document.getElementById('lcon');
+  if(lc){
+    lc.innerHTML='';
+    (S.links||[]).forEach(l=>{
+      const a=document.createElement('a');
+      a.className='lcard';a.href=l.url;a.target='_blank';a.rel='noopener';
+      a.innerHTML=`<div class="lic">${l.ic||'🔗'}</div><div class="lin"><div class="lnm">${l.nm}</div><div class="ldc">${l.dc||''}</div></div><span class="larw">←</span>`;
+      lc.appendChild(a);
+    });
+  }
+}
+
+render();
+// إعادة تحميل التغييرات تلقائياً كل 2 ثانية لو الأدمن فاتح في تاب ثاني
+setInterval(render,2000);
+</script>
+</body>
+</html>
